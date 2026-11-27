@@ -1,6 +1,6 @@
 // Kanji Map service worker: works offline after the first visit.
 // Bump VERSION whenever the app files change so visitors get the update.
-const VERSION = 'kanji-map-v1';
+const VERSION = 'kanji-map-v2';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png',
