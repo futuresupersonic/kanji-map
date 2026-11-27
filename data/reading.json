@@ -1,0 +1,79 @@
+{"note":"Everyday reading. Markup [漢字|かな] gives furigana. k = how it is shown (sign, notice, menu, form, msg, ticket). r = register when it matters.",
+"situations":[
+{"id":"station","title":"Station & trains","jp":"駅","items":[
+{"k":"sign","t":"[出口|でぐち]","en":"Exit"},
+{"k":"sign","t":"[入口|いりぐち]","en":"Entrance"},
+{"k":"sign","t":"[東口|ひがしぐち] →","en":"East exit this way"},
+{"k":"sign","t":"[改札|かいさつ]","en":"Ticket gates","n":"改 and 札 are above N4, but you'll see this sign every day."},
+{"k":"sign","t":"[乗|の]り[換|か]え","en":"Transfer (to another line)"},
+{"k":"notice","t":"[各駅停車|かくえきていしゃ] [新宿|しんじゅく][行|ゆ]き","en":"Local train bound for Shinjuku","n":"各駅停車 stops at every station. 行き after a place name is read ゆき."},
+{"k":"notice","t":"[快速|かいそく]は[中野|なかの]に[止|と]まりません","en":"The rapid train does not stop at Nakano"},
+{"k":"notice","t":"[電車|でんしゃ]が[十分|じゅっぷん]ほど[遅|おく]れています","en":"Trains are running about ten minutes late"},
+{"k":"notice","t":"[次|つぎ]は[中野|なかの]です。[出口|でぐち]は[右側|みぎがわ]です。","en":"The next stop is Nakano. Doors open on the right."}
+]},
+{"id":"shop","title":"Shops & convenience stores","jp":"店","items":[
+{"k":"sign","t":"[営業中|えいぎょうちゅう]","en":"Open (for business)"},
+{"k":"sign","t":"[本日休業|ほんじつきゅうぎょう]","en":"Closed today","n":"本日 is the formal word for 今日."},
+{"k":"sign","t":"[半額|はんがく]","en":"Half price"},
+{"k":"sign","t":"[新発売|しんはつばい]","en":"New product"},
+{"k":"sign","t":"[税込|ぜいこみ] 540[円|えん]","en":"540 yen including tax","n":"税抜 (ぜいぬき) means before tax."},
+{"k":"sign","t":"お[会計|かいけい]はこちら","en":"Pay here (checkout)","r":"polite"},
+{"k":"msg","t":"レジ[袋|ぶくろ]はご[利用|りよう]ですか。","en":"Would you like a plastic bag?","r":"keigo (shop staff)","n":"Answer: 大丈夫です (no thanks) or お願いします (yes please)."},
+{"k":"msg","t":"お[弁当|べんとう]、[温|あたた]めますか。","en":"Shall I heat up your bento?","r":"polite"}
+]},
+{"id":"food","title":"Restaurants & menus","jp":"食","items":[
+{"k":"menu","t":"[本日|ほんじつ]のおすすめ","en":"Today's recommendation"},
+{"k":"menu","t":"[日替|ひが]わり[定食|ていしょく]","en":"Daily set meal"},
+{"k":"menu","t":"[牛丼|ぎゅうどん] [並|なみ] 450[円|えん]","en":"Beef bowl, regular size, 450 yen","n":"並 regular, 大盛 (おおもり) large, 小盛 (こもり) small."},
+{"k":"menu","t":"ご[飯|はん][大盛|おおも]り[無料|むりょう]","en":"Large rice portion free"},
+{"k":"menu","t":"お[飲|の]み[物|もの]","en":"Drinks"},
+{"k":"sign","t":"[食券|しょっけん]をお[買|か]い[求|もと]めください","en":"Please buy a meal ticket (from the machine)","r":"keigo"},
+{"k":"sign","t":"お[水|みず]はセルフサービスです","en":"Water is self-service"},
+{"k":"msg","t":"お[会計|かいけい]、お[願|ねが]いします。","en":"Can I have the bill, please?","r":"polite (you say this)"}
+]},
+{"id":"signs","title":"Signs & warnings","jp":"標","items":[
+{"k":"sign","t":"[禁煙|きんえん]","en":"No smoking"},
+{"k":"sign","t":"[立入禁止|たちいりきんし]","en":"No entry"},
+{"k":"sign","t":"[止|と]まれ","en":"Stop (road sign)"},
+{"k":"sign","t":"[危険|きけん]","en":"Danger"},
+{"k":"sign","t":"[押|お]　／　[引|ひ]","en":"Push / Pull (on doors)"},
+{"k":"sign","t":"[男|おとこ]　[女|おんな]","en":"Men / Women (toilets)"},
+{"k":"sign","t":"[使用中|しようちゅう]","en":"In use / occupied"},
+{"k":"notice","t":"[足元|あしもと]にご[注意|ちゅうい]ください","en":"Please watch your step","r":"keigo"},
+{"k":"notice","t":"[携帯電話|けいたいでんわ]はマナーモードに","en":"Set your phone to silent mode"}
+]},
+{"id":"forms","title":"Forms & paperwork","jp":"書","items":[
+{"k":"form","t":"[名前|なまえ]","en":"Name"},
+{"k":"form","t":"[氏名|しめい]","en":"Full name","n":"The formal word on official forms; often with ふりがな above for the reading."},
+{"k":"form","t":"[住所|じゅうしょ]","en":"Address"},
+{"k":"form","t":"[生年月日|せいねんがっぴ]","en":"Date of birth","n":"Often written in the Japanese era: 平成 (へいせい), 令和 (れいわ)."},
+{"k":"form","t":"[電話番号|でんわばんごう]","en":"Phone number"},
+{"k":"form","t":"[性別|せいべつ]　[男|おとこ]・[女|おんな]","en":"Sex: male / female"},
+{"k":"form","t":"[年齢|ねんれい]","en":"Age"},
+{"k":"form","t":"[署名|しょめい]","en":"Signature"},
+{"k":"form","t":"[記入例|きにゅうれい]","en":"Example of how to fill it in"},
+{"k":"form","t":"[太枠|ふとわく]の[中|なか]をご[記入|きにゅう]ください","en":"Please fill in the boxes with thick borders","r":"keigo"}
+]},
+{"id":"messages","title":"Messages & email","jp":"話","items":[
+{"k":"msg","t":"[今|いま]どこ？","en":"Where are you now?","r":"casual (friends)"},
+{"k":"msg","t":"ちょっと[遅|おく]れる！ごめん！","en":"Running a bit late, sorry!","r":"casual (friends)"},
+{"k":"msg","t":"[少|すこ]し[遅|おく]れます。[申|もう]し[訳|わけ]ありません。","en":"I'll be a little late. I'm very sorry.","r":"formal (work)","n":"Same message as above, at work register."},
+{"k":"msg","t":"[駅|えき]に[着|つ]いたら[連絡|れんらく]してね。","en":"Message me when you get to the station.","r":"casual"},
+{"k":"msg","t":"お[疲|つか]れ[様|さま]です。","en":"Standard greeting between colleagues (opens work emails and chats)","r":"work"},
+{"k":"msg","t":"[了解|りょうかい]です。","en":"Got it.","r":"polite but casual","n":"Fine with peers. To a client or boss, use 承知しました."},
+{"k":"msg","t":"[承知|しょうち]いたしました。","en":"Understood / certainly.","r":"formal (keigo)"},
+{"k":"msg","t":"[明日|あした]の[会議|かいぎ]は[十時|じゅうじ]からです。","en":"Tomorrow's meeting starts at ten.","r":"polite"},
+{"k":"msg","t":"ご[確認|かくにん]のほど、よろしくお[願|ねが]いいたします。","en":"Please kindly check this.","r":"formal (keigo)","n":"A very common email closing line."}
+]},
+{"id":"dates","title":"Dates, hours & schedules","jp":"時","items":[
+{"k":"notice","t":"[営業時間|えいぎょうじかん] 10:00〜20:00","en":"Opening hours 10:00–20:00"},
+{"k":"notice","t":"[定休日|ていきゅうび]：[水曜日|すいようび]","en":"Closed on Wednesdays (regular holiday)"},
+{"k":"notice","t":"[月曜日|げつようび]〜[金曜日|きんようび]","en":"Monday to Friday"},
+{"k":"notice","t":"[平日|へいじつ]のみ","en":"Weekdays only"},
+{"k":"notice","t":"[土日祝|どにちしゅく]は[休|やす]み","en":"Closed Saturdays, Sundays and holidays"},
+{"k":"notice","t":"[午前|ごぜん] / [午後|ごご]","en":"a.m. / p.m."},
+{"k":"notice","t":"[毎月|まいつき]15[日|にち]","en":"The 15th of every month"},
+{"k":"notice","t":"[締|し]め[切|き]り：3[月|がつ]31[日|にち]","en":"Deadline: March 31"},
+{"k":"ticket","t":"2[月|がつ][14日|じゅうよっか]（[土|ど]）18:30[開演|かいえん]","en":"Saturday 14 February, show starts 18:30","n":"開場 (かいじょう) is when doors open; 開演 is when the show starts."}
+]}
+]}

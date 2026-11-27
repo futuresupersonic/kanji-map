@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kanji Map — JLPT N5 to N1</title>
+<meta name="description" content="Learn every JLPT kanji (N5–N1) through component mind maps, graded reading, reviews and mock exams.">
+<meta name="theme-color" content="#2f8a3a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kanji Map">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study workbook — precise, encouraging, nothing extra.
+   IDEA: the printed kanji mind-map poster + a renshū (practice) notebook.
+   PICTURE: the living map itself — roots branch into kanji, new strokes in vermilion.
+   COLOUR and TYPE: white paper, poster green, hanko vermilion for the new part; Klee One (hand-taught shapes) for kanji, Zen Kaku Gothic for UI.
+   LAYOUT: thin header with level tabs, full-bleed map; detail drawer slides in from the right; study and test as single calm columns. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1310);--panel:light-dark(#ffffff,#141b16);--soft:light-dark(#f2f7f0,#18221b);
+--ink:light-dark(#18201b,#e6eee7);--mute:light-dark(#66736a,#93a297);--line:light-dark(#bfdcb6,#2d4733);
+--g:light-dark(#2f8a3a,#5cc46a);--g2:light-dark(#e3f1df,#1d3122);--red:light-dark(#d4362b,#ff6b5c);--amber:light-dark(#c98a12,#f0b445);
+--kfont:'Klee One','Hiragino Mincho ProN','Yu Mincho',serif;--ui:'Zen Kaku Gothic New',system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--ui);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.k{font-family:var(--kfont);font-weight:600}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(3vw,14px)}
+.brand{display:flex;align-items:baseline;gap:10px;margin-right:auto}
+.brand h1{font-size:20px;line-height:1.1;margin:0;font-weight:700}
+.brand h1 b{color:var(--g)}
+.brand small{color:var(--mute);font-size:13px}
+.brand .home{font-size:12px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;align-self:center;white-space:nowrap}
+.brand .home:hover{color:var(--ink);border-color:var(--g)}
+.brand{flex-wrap:wrap}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;min-height:40px;display:flex;align-items:center;gap:8px;font-weight:500}
+.tab[aria-pressed=true]{background:var(--g);border-color:var(--g);color:#fff}
+.tab .bar{width:34px;height:4px;border-radius:2px;background:var(--g2);overflow:hidden}
+.tab .bar i{display:block;height:100%;background:var(--g)}
+.tab[aria-pressed=true] .bar{background:rgba(255,255,255,.35)}.tab[aria-pressed=true] .bar i{background:#fff}
+.tab .n{font-size:12px;opacity:.75}
+.views .tab{border-radius:8px}
+main{position:relative}
+.view{display:none}.view.on{display:block}
+/* map */
+#map{position:relative;height:calc(100vh - 66px);height:calc(100dvh - 66px);overflow:hidden;touch-action:none;background:var(--bg)}
+#map svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab;user-select:none}
+#map svg.drag{cursor:grabbing}
+.edge{fill:none;stroke:var(--line);stroke-width:2.2}
+.nd circle.o{fill:var(--panel);stroke:var(--g);stroke-width:2.6}
+.nd.br circle.o{fill:var(--soft);stroke:var(--mute);stroke-dasharray:3 3;stroke-width:1.4}
+.nd text.kt{font-family:var(--kfont);font-weight:600;font-size:21px;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.nd.br text.kt{fill:var(--mute);font-size:18px}
+.nd text.lb{font-size:9.5px;text-anchor:middle;fill:var(--g);font-weight:700}
+.nd.br text.lb{fill:var(--mute);font-weight:500}
+.nd text.kn{font-size:9.5px;text-anchor:middle;fill:var(--ink);opacity:.75}
+.nd text.lv{font-size:8.5px;text-anchor:middle;font-weight:700}
+.nd .gl path{fill:none;stroke:var(--ink);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.nd .gl path.n{stroke:var(--red)}
+.nd .bd{fill:var(--g)}.nd .bt{fill:#fff;font-size:8px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.nd.s2 circle.o{fill:var(--g)}.nd.s2 .gl path{stroke:#fff}.nd.s2 .gl path.n{stroke:#ffe0dc}.nd.s2 text.kt{fill:#fff}
+.nd.s1 circle.o{stroke:var(--amber)}
+.nd.hit circle.o{stroke:var(--red);stroke-width:4}
+.nd:not(.br){cursor:pointer}
+.mapui{position:absolute;left:max(3vw,14px);top:14px;display:flex;gap:6px;flex-wrap:wrap;z-index:2;max-width:calc(100% - 28px)}
+.mapui input{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 12px;min-height:44px;font-size:16px;width:min(260px,60vw)}
+.ib{border:1px solid var(--line);background:var(--panel);border-radius:8px;min-width:44px;min-height:44px;font-weight:700}
+.legend{position:absolute;right:max(3vw,14px);bottom:14px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:13px;display:grid;gap:4px;z-index:2}
+.legend span{display:flex;align-items:center;gap:8px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--g);display:inline-block;flex:none}
+.dot.b{border:1.5px dashed var(--mute);background:var(--soft)}.dot.m{background:var(--g)}.dot.l{border-color:var(--amber)}
+.red{color:var(--red)}
+@media(max-width:600px){.legend{display:none}header{position:static;gap:6px 10px}.tab{min-height:40px;padding:4px 11px}.tab .bar{display:none}#map{height:75vh}}
+/* drawer */
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(480px,100%);background:var(--panel);border-left:1px solid var(--line);z-index:40;transform:translateX(102%);transition:transform .25s ease;overflow-y:auto;box-shadow:-12px 0 40px rgba(0,0,0,.08)}
+#drawer.on{transform:none}
+.dtop{position:sticky;top:0;background:var(--panel);display:flex;gap:6px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);z-index:2}
+.dtop .sp{margin-right:auto;font-size:13px;color:var(--mute)}
+.dbody{padding:18px 20px 40px;display:grid;gap:22px}
+.hero{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}
+.big{width:150px;height:150px;border:1px solid var(--line);border-radius:14px;position:relative;background:var(--panel)}
+.big svg{width:100%;height:100%}
+.big svg path{fill:none;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.big svg path.n{stroke:var(--red)}
+.grid4{stroke:var(--line)!important;stroke-width:.5!important;stroke-dasharray:2 2}
+.mean{font-size:22px;line-height:1.2;font-weight:700;margin:0 0 6px}
+.rd{font-size:15px;display:grid;gap:2px}
+.rd b{display:inline-block;width:38px;color:var(--mute);font-weight:500;font-size:13px}
+.ok{opacity:.5}
+.meta{font-size:13px;color:var(--mute);margin-top:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;min-height:44px;font-weight:500}
+.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.seg button.l[aria-pressed=true]{background:var(--amber)}
+h3{font-size:13px;margin:0 0 8px;color:var(--mute);font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:4px 12px;min-height:36px;display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.chip .k{font-size:20px}
+.frames{display:flex;flex-wrap:wrap;gap:4px}
+.frames svg{width:44px;height:44px;border:1px solid var(--line);border-radius:6px}
+.frames path{fill:none;stroke:var(--ink);stroke-width:5;stroke-linecap:round}
+.frames path.f{stroke:var(--line)}.frames path.c{stroke:var(--red)}
+.pad{position:relative;width:min(280px,100%);aspect-ratio:1;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel);touch-action:none}
+.pad svg,.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad .ghost path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;opacity:.13}
+.pad .ghost.hide path{opacity:0}
+.padrow{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 14px;min-height:44px;font-weight:500}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}
+.vt{width:100%;border-collapse:collapse;font-size:15px}
+.vt td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.vt td:first-child{font-family:var(--kfont);font-weight:600;font-size:19px;white-space:nowrap}
+.vt .hl{color:var(--red)}
+.vt td.m{color:var(--mute);font-size:14px}
+.tag{font-size:11px;font-weight:700;border-radius:4px;padding:1px 5px;background:var(--g2);color:var(--g);white-space:nowrap}
+.sent{border-left:3px solid var(--g);padding:6px 0 6px 12px;margin-bottom:10px}
+.sent .jp{font-family:var(--kfont);font-weight:600;font-size:20px;line-height:2}
+.sent .jp .hl{color:var(--red)}
+.sent .kana,.sent .en{font-size:14px;color:var(--mute)}
+body.nofuri rt{visibility:hidden}
+body.noen .sent .en,body.nokana .sent .kana{visibility:hidden}
+.sent:hover .en,.sent:hover .kana,.sent:hover rt{visibility:visible!important}
+.credit{font-size:11px;color:var(--mute)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:39;display:none}
+.scrim.on{display:block}
+/* study + test */
+.col{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+.col h2{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mute);margin:0 0 20px;max-width:70ch}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:120px}
+.stat b{display:block;font-size:26px;line-height:1.1}
+.stat span{font-size:13px;color:var(--mute)}
+.lessons{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.les{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;gap:8px;background:var(--panel)}
+.les header{all:unset;display:flex;justify-content:space-between;font-size:14px;font-weight:700}
+.les header span{color:var(--mute);font-weight:500}
+.ks{display:flex;flex-wrap:wrap;gap:4px}
+.ks button{width:38px;height:38px;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);font-family:var(--kfont);font-weight:600;font-size:21px;padding:0;line-height:1}
+.ks button.s2{background:var(--g);border-color:var(--g);color:#fff}
+.ks button.s1{border-color:var(--amber)}
+.les .row{display:flex;gap:6px}.les .row .btn{flex:1;min-height:38px;padding:4px 8px;font-size:14px}
+.card{border:1px solid var(--line);border-radius:16px;padding:clamp(16px,3vw,28px);background:var(--panel);max-width:760px}
+.form{display:grid;gap:16px}
+.form label{display:flex;gap:8px;align-items:center;min-height:36px}
+.form fieldset{border:0;padding:0;margin:0;display:flex;gap:6px 18px;flex-wrap:wrap}
+.form legend{font-weight:700;font-size:14px;margin-bottom:6px;padding:0}
+.form select,.form input[type=number]{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:8px 10px;min-height:44px;font-size:16px}
+.form input[type=number]{width:80px}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--g)}
+.q{display:grid;gap:18px}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.qbar{height:6px;background:var(--g2);border-radius:3px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--g)}
+.prompt{font-family:var(--kfont);font-weight:600;font-size:clamp(22px,4vw,30px);line-height:1.7}
+.prompt u{text-decoration-color:var(--red);text-decoration-thickness:3px;text-underline-offset:6px}
+.prompt.huge{font-size:clamp(72px,14vw,120px);line-height:1;text-align:center}
+.qtype{font-size:14px;font-weight:700;color:var(--g)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:12px 14px;min-height:56px;text-align:left;font-size:20px;display:flex;gap:10px;align-items:center}
+.opt .num{font-size:13px;color:var(--mute);font-family:var(--ui)}
+.opt.k{font-size:24px}
+.opt.right{border-color:var(--g);background:var(--g2)}
+.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.hero{grid-template-columns:110px 1fr}.big{width:110px;height:110px}}
+.fb{font-size:15px;min-height:24px}
+.res{display:grid;gap:14px}
+.score{font-size:clamp(48px,9vw,80px);font-weight:700;line-height:1;color:var(--g)}
+.miss{display:flex;flex-wrap:wrap;gap:6px}
+textarea{width:100%;min-height:80px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:8px;font:13px/1.4 ui-monospace,monospace}
+details.bk{margin-top:28px;border-top:1px solid var(--line);padding-top:16px}
+details.bk summary{cursor:pointer;font-weight:700;min-height:36px}
+footer{border-top:1px solid var(--line);padding:18px max(4vw,16px) 30px;font-size:12px;color:var(--mute);max-width:1100px;margin:0 auto}
+footer a{color:inherit}
+.loading{padding:40px;text-align:center;color:var(--mute)}
+.lst{font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.lst.pass{background:var(--g);color:#fff}.lst.tried{background:color-mix(in srgb,var(--amber) 22%,transparent);color:var(--ink)}
+.mbar{height:4px;background:var(--g2);border-radius:2px;overflow:hidden}.mbar i{display:block;height:100%;background:var(--g)}
+.due{display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1.5px solid var(--amber);border-radius:14px;padding:14px 16px;margin-bottom:22px;max-width:760px}
+.due b{font-size:22px}
+.sits{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+.sits button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 14px;min-height:42px;font-weight:500;display:flex;gap:8px;align-items:center}
+.sits button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sits .k{font-size:18px}.sits small{opacity:.7}
+.ritems{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start}
+.ri .ft{display:block;max-width:100%}
+.ri{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:14px;display:grid;gap:10px;text-align:left;cursor:pointer;align-content:start}
+.ri .face{font-family:var(--kfont);font-weight:600;font-size:26px;line-height:1.6;padding:14px 12px;border-radius:8px;text-align:center;min-height:84px;display:flex;align-items:center;justify-content:center}
+/* split-complementary on the app green (hue ~125°): violet (~275°) and rose (~335°) */
+.ri.sign .face{background:light-dark(#2f7a3c,#2a6b35);color:#fff}
+.ri.notice .face{background:light-dark(#5a3d8f,#4e3580);color:#fff;font-size:21px}
+.ri.menu .face{background:light-dark(#fbe7ee,#3a1e2a);color:light-dark(#7a2848,#f4c6d6);border:1px solid light-dark(#f0c8d6,#5a2e40);font-size:22px}
+.ri.form .face{background:var(--panel);color:light-dark(#1d4a26,#cfe9d3);border:1.5px solid var(--g);justify-content:flex-start;font-size:22px}
+.ri.msg .face{background:light-dark(#eee8fa,#2a2240);color:light-dark(#3d2a66,#e2d8f7);border-radius:18px 18px 18px 4px;justify-content:flex-start;text-align:left;font-size:19px}
+.ri.ticket .face{background:var(--panel);color:light-dark(#7a2848,#f4c6d6);border:2px dashed light-dark(#d97a9c,#a85a78);font-size:19px}
+.ri .face rt{font-size:.5em;visibility:visible!important}
+.ri .back{display:none;gap:6px}.ri.rev .back{display:grid}
+.ri .hint{font-size:13px;color:var(--mute)}.ri.rev .hint{display:none}
+.ri .seen{color:var(--g);font-size:13px;font-weight:700}
+.reg{font-size:11px;font-weight:700;border-radius:4px;padding:1px 6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red);justify-self:start}
+.exhead{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;font-size:20px}.timer.low{color:var(--red)}
+.mondai{font-size:15px;font-weight:700;border-left:4px solid var(--g);padding:4px 10px;background:var(--soft);border-radius:0 8px 8px 0}
+.mondai small{display:block;font-weight:500;color:var(--mute);font-size:13px}
+.pal{display:flex;flex-wrap:wrap;gap:4px}
+.pal button{width:34px;height:34px;border-radius:6px;border:1px solid var(--line);background:var(--panel);font-size:13px;padding:0}
+.pal button.a{background:var(--g2);border-color:var(--g)}.pal button.c{outline:2px solid var(--ink)}
+.opt.sel{border-color:var(--ink);background:var(--soft)}
+.opt.s{font-size:17px;font-family:var(--kfont);font-weight:600}
+.rv{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:4px}
+.rv .p{font-family:var(--kfont);font-weight:600;font-size:18px}
+.rv .p u{text-decoration-color:var(--red);text-underline-offset:4px}
+.pcard{text-align:left;cursor:pointer;font:inherit;color:inherit}
+.pcard:hover{border-color:var(--g)}
+.story{max-width:760px}
+.story .jp{font-family:var(--kfont);font-weight:600;font-size:clamp(19px,2.4vw,22px);line-height:2.15;margin:0}
+.story rt{display:none;font-size:.5em;color:var(--mute)}
+.story.furi rt,.story ruby.f rt,.story ruby.on rt{display:ruby-text;visibility:visible!important}
+.story ruby.f rt{color:var(--red)}
+.story ruby.w{cursor:pointer;border-radius:3px}.story ruby.w:hover{background:var(--g2)}
+.para{position:relative;padding:6px 44px 6px 0;border-bottom:1px dashed var(--line)}
+.enb{position:absolute;right:0;top:12px;border:1px solid var(--line);background:var(--panel);border-radius:6px;font-size:12px;font-weight:700;min-width:38px;min-height:30px;color:var(--mute)}
+.pen{color:var(--mute);font-size:15px;margin:2px 0 8px}
+.pop{position:fixed;z-index:50;background:var(--ink);color:var(--bg);border-radius:10px;padding:8px 12px;max-width:240px;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px;margin-top:24px}
+.gr{margin:0;padding-left:18px;display:grid;gap:4px;font-size:15px}
+@media(prefers-reduced-motion:reduce){#drawer{transition:none}}
+</style>
+</head>
+<body class="nofuri">
+<header>
+  <div class="brand"><a class="home" href="https://futuresupersonic.github.io/" title="Back to futuresupersonic">← futuresupersonic</a><h1>Kanji Map <b id="lvname">N5</b></h1><small id="lvcount"></small></div>
+  <nav class="tabs" id="lvtabs" aria-label="JLPT level"></nav>
+  <nav class="tabs views" aria-label="View">
+    <button class="tab" data-v="map">Map</button>
+    <button class="tab" data-v="learn">Learn</button>
+    <button class="tab" data-v="review">Review</button>
+    <button class="tab" data-v="reading">Reading</button>
+    <button class="tab" data-v="around">Around Japan</button>
+    <button class="tab" data-v="exam">Exam</button>
+  </nav>
+</header>
+<main>
+  <section class="view" id="v-map">
+    <div id="map">
+      <div class="mapui">
+        <input id="q" type="search" placeholder="Find a kanji or meaning…" aria-label="Find a kanji or meaning">
+        <button class="ib" id="zin" aria-label="Zoom in">+</button>
+        <button class="ib" id="zout" aria-label="Zoom out">−</button>
+        <button class="ib" id="zfit" aria-label="Fit map" style="padding:0 12px">Fit</button>
+      </div>
+      <svg id="svg" role="img" aria-label="Kanji component map"><g id="vp"></g></svg>
+      <div class="legend">
+        <span><i class="dot"></i>Kanji to learn (tap to study)</span>
+        <span><i class="dot b"></i>Bridge component / earlier kanji</span>
+        <span><i class="dot l"></i>Learning&nbsp;&nbsp;<i class="dot m"></i>Mastered</span>
+        <span><b class="red">Red strokes</b>&nbsp;= the new part</span>
+      </div>
+    </div>
+  </section>
+  <section class="view" id="v-learn"><div class="col" id="learn"></div></section>
+  <section class="view" id="v-review"><div class="col" id="review"></div></section>
+  <section class="view" id="v-reading"><div class="col" id="reading"></div></section>
+  <section class="view" id="v-around"><div class="col" id="around"></div></section>
+  <section class="view" id="v-exam"><div class="col" id="exam"></div></section>
+  <footer id="foot">
+    Kanji lists: Jonathan Waller's JLPT Resources (<a href="http://www.tanos.co.uk/jlpt/">tanos.co.uk</a>, CC BY) — the JLPT has published no official list since 2010. N5 here follows your 103-kanji map, which adds 24 of Waller's N4 kanji plus 分.
+    Stroke order: <a href="https://kanjivg.tagaini.net">KanjiVG</a> by Ulrich Apel (CC BY-SA 3.0). Words: JMdict, EDRDG (CC BY-SA 4.0) and elzup/jlpt-word-list. Sentences: <a href="https://tatoeba.org">Tatoeba</a> (CC BY 2.0 FR), linked via JMdict_e_examp; furigana on these is automatic and occasionally wrong. Kanji readings/meanings: KANJIDIC2 via davidluzgouveia/kanji-data. Component trees derived from CJKVI IDS. Kanji Map is a futuresupersonic project by Benjamin LeMar. N5 situation sentences, the Reading items and the N5/N4 文脈規定・言い換え類義・用法 questions were written for this app. Exam sentences write above-level kanji in kana, as the JLPT does.
+  </footer>
+</main>
+<div class="scrim" id="scrim"></div>
+<aside id="drawer" aria-label="Kanji detail"></aside>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LV=[5,4,3,2,1];
+const D={},S={};let IDX=null;
+const st={lv:5,view:'map'};
+// ---------- progress (this browser only) ----------
+let P={s:{}};
+try{P=JSON.parse(localStorage.getItem('kanjimap.v1'))||P}catch(e){}
+P.s=P.s||{};P.h=P.h||{};P.l=P.l||{};P.x=P.x||{};P.rd=P.rd||{};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+// two-day rule: Mastered = fully right in reviews on two different days; a miss resets it
+function recordReview(k,ok){
+  const h=P.h[k]=P.h[k]||{d:[]};const t=today();h.last=t;
+  if(ok){if(!h.d.includes(t))h.d.push(t);P.s[k]=(P.s[k]===2||h.d.length>=2)?2:1}
+  else{h.d=[];P.s[k]=1}
+  save();refreshStatus(k);
+}
+const reviewNote=k=>{const h=P.h[k];const n=h?h.d.length:0;
+  if(stat(k)===2)return 'Mastered';if(!n)return stat(k)===1?'Not reviewed yet':'';
+  return h.d.includes(today())?'Reviewed today ✓ — review again on another day to master':'1 of 2 review days done — due today'};
+const save=()=>{try{localStorage.setItem('kanjimap.v1',JSON.stringify(P))}catch(e){}};
+const stat=k=>P.s[k]||0;
+const setStat=(k,v)=>{if(v)P.s[k]=v;else delete P.s[k];save();refreshStatus(k)};
+// ---------- helpers ----------
+const kata=s=>s.replace(/[ぁ-ゖ]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60));
+const kun=s=>{const [a,b]=s.split('.');return esc(a)+(b?`<span class="ok">${esc(b)}</span>`:'')};
+const ruby=t=>esc(t).replace(/｜(.+?)《(.+?)》/g,'<ruby>$1<rt>$2</rt></ruby>');
+const plain=t=>t.replace(/｜(.+?)《.+?》/g,'$1');
+const hlK=(w,k)=>esc(w).split(k).join(`<span class="hl">${k}</span>`);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.random()*a.length|0];
+async function load(L){
+  if(!IDX) IDX=await (await fetch('data/index.json')).json();
+  if(!D[L]){const [a,b]=await Promise.all([fetch(`data/n${L}.json`),fetch(`data/n${L}_strokes.json`)]);D[L]=await a.json();S[L]=await b.json()}
+  return D[L];
+}
+const node=k=>{for(const L of LV){if(D[L]&&D[L].nodes[k])return D[L].nodes[k]}return null};
+const strokesOf=k=>{for(const L of LV){if(S[L]&&S[L][k])return S[L][k]}return null};
+// ---------- header ----------
+function header(){
+  $('#lvtabs').innerHTML=LV.map(L=>{
+    const n=D[L]?D[L].order.length:{5:103,4:144,3:366,2:367,1:1232}[L];
+    const m=D[L]?D[L].order.filter(k=>stat(k)===2).length:Object.keys(P.s).filter(k=>IDX&&IDX.lv[k]===L&&P.s[k]===2).length;
+    return `<button class="tab" data-lv="${L}" aria-pressed="${st.lv===L}">N${L}<span class="bar"><i style="width:${(m/n*100).toFixed(1)}%"></i></span><span class="n">${m}/${n}</span></button>`}).join('');
+  document.querySelectorAll('.views .tab').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===st.view));
+  $('#lvname').textContent='N'+st.lv;
+  const d=D[st.lv];$('#lvcount').textContent=d?`${d.order.length} kanji · ${Math.max(...d.order.map(k=>d.nodes[k].ls))} lessons`:'';
+}
+$('#lvtabs').addEventListener('click',e=>{const b=e.target.closest('[data-lv]');if(b)go(+b.dataset.lv,st.view)});
+document.querySelector('.views').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(st.lv,b.dataset.v)});
+async function go(L,v){location.hash=`n${L}-${v}`}
+async function route(){
+  const m=/^#n([1-5])-(map|learn|review|reading|around|exam)$/.exec(location.hash);
+  if(EX&&EX.timer){clearInterval(EX.timer);EX.timer=null}
+  st.lv=m?+m[1]:5;st.view=m?m[2]:'map';
+  document.querySelectorAll('.view').forEach(s=>s.classList.toggle('on',s.id==='v-'+st.view));window.scrollTo(0,0);
+  $('#foot').style.display=st.view==='map'?'none':'';
+  header();
+  if(!D[st.lv]){$('#vp').innerHTML='';['#learn','#review','#exam'].forEach(id=>$(id).innerHTML='<p class="loading">Loading N'+st.lv+'…</p>');}
+  await load(st.lv);header();
+  if(st.view!=='reading')curP=null;
+  ({map:drawMap,learn:drawLearn,review:drawReview,reading:drawReading,around:drawAround,exam:drawExam})[st.view]();
+}
+window.addEventListener('hashchange',route);
+// ---------- map layout ----------
+const DX=88,DY=82;
+let mapFor=null,view={x:0,y:0,s:1},bbox={w:1,h:1};
+function layout(d){
+  const all={...d.bridges,...d.nodes};const ch={};
+  for(const k in all){const p=all[k].p;if(p&&all[p]&&p!==k)(ch[p]=ch[p]||[]).push(k)}
+  for(const p in ch)ch[p].sort((a,b)=>(all[a].i??1e9)-(all[b].i??1e9));
+  const leaves=(k,seen=new Set())=>{if(seen.has(k))return 0;seen.add(k);const c=ch[k]||[];return c.length?c.reduce((s,x)=>s+leaves(x,seen),0):1};
+  const roots=d.roots.filter(k=>all[k]);
+  const total=roots.reduce((s,k)=>s+leaves(k),0);
+  const R=Math.max(14,Math.round(Math.sqrt(total*4.2)));
+  // split giant roots into chunks so columns stay even
+  const trees=[];
+  for(const r of roots){
+    const c=ch[r]||[];const n=leaves(r);
+    if(n>R*1.25&&c.length>1){let cur=[],cnt=0,first=true;
+      for(const x of c){const l=leaves(x);if(cnt+l>R&&cur.length){trees.push({r,kids:cur,dup:!first});first=false;cur=[];cnt=0}cur.push(x);cnt+=l}
+      if(cur.length)trees.push({r,kids:cur,dup:!first});
+    }else trees.push({r,kids:c,dup:false});
+  }
+  const pos=[],edges=[];let colX=0,colY=0,colW=0;
+  for(const t of trees){
+    const rows=t.kids.length?t.kids.reduce((s,x)=>s+leaves(x),0):1;
+    let depth=0;const dep=(k,dd,seen=new Set())=>{if(seen.has(k))return;seen.add(k);depth=Math.max(depth,dd);(ch[k]||[]).forEach(x=>dep(x,dd+1,seen))};
+    t.kids.forEach(x=>dep(x,1));
+    if(colY>0&&colY+rows>R){colX+=colW+DX*0.9;colY=0;colW=0}
+    colW=Math.max(colW,depth*DX+DX*0.6);
+    let cur=colY;const seen=new Set();
+    const place=(k,dd)=>{seen.add(k);const c=(ch[k]||[]).filter(x=>!seen.has(x));let y;
+      if(!c.length){y=cur++}else{const ys=c.map(x=>place(x,dd+1));y=(ys[0]+ys[ys.length-1])/2;
+        c.forEach((x,i)=>edges.push([colX+dd*DX,y*DY,colX+(dd+1)*DX,ys[i]*DY]))}
+      pos.push({k,x:colX+dd*DX,y:y*DY,b:!d.nodes[k]});return y};
+    let ry;
+    if(t.kids.length){const ys=t.kids.map(x=>place(x,1));ry=(ys[0]+ys[ys.length-1])/2;t.kids.forEach((x,i)=>edges.push([colX,ry*DY,colX+DX,ys[i]*DY]))}else ry=cur++;
+    seen.add(t.r);pos.push({k:t.r,x:colX,y:ry*DY,b:!d.nodes[t.r],dup:t.dup});
+    colY=cur+0.8;
+  }
+  return {pos,edges,w:colX+colW+DX,h:R*DY+DY};
+}
+// kun stem + on reading, both in hiragana, e.g. 休 → やす・きゅう
+function mapReading(o){
+  const kn=(o.kun[0]||'').split('.')[0].replace(/-/g,'');const on=o.on[0]||'';
+  const r=[kn,on].filter(Boolean).filter((x,i,a)=>a.indexOf(x)===i).join('・');
+  return r.length>9?r.slice(0,9)+'…':r;
+}
+function glyph(k,size){
+  const s=strokesOf(k);if(!s)return null;const m=s[1]||'';
+  return `<g class="gl" transform="translate(${-size/2},${-size/2}) scale(${size/109})">${s[0].map((p,i)=>`<path d="${esc(p)}"${m[i]==='1'?' class="n"':''}/>`).join('')}</g>`;
+}
+function drawMap(){
+  const d=D[st.lv];
+  if(mapFor!==st.lv){
+    const L=layout(d);bbox={w:L.w,h:L.h};
+    const e=L.edges.map(([x1,y1,x2,y2])=>{const mx=(x1+x2)/2;return `<path class="edge" d="M${x1} ${y1}C${mx} ${y1} ${mx} ${y2} ${x2} ${y2}"/>`}).join('');
+    const n=L.pos.map(p=>{
+      if(p.b){const b=d.bridges[p.k]||{};const lv=b.lv?`<text class="lv" y="44" fill="var(--${b.lv>=4?'g':'red'})">N${b.lv}</text>`:'';
+        return `<g class="nd br" transform="translate(${p.x},${p.y})"><circle class="o" r="18"/><text class="kt">${esc(p.k)}</text><text class="lb" y="33">${esc((b.m||'component').slice(0,16))}</text>${lv}</g>`}
+      const o=d.nodes[p.k];const g=glyph(p.k,26)||`<text class="kt">${esc(p.k)}</text>`;
+      return `<g class="nd s${stat(p.k)}" data-k="${esc(p.k)}" transform="translate(${p.x},${p.y})"><circle class="o" r="21"/>${g}<text class="lb" y="35">${esc((o.m[0]||'').slice(0,16))}</text><text class="kn" y="47">${esc(mapReading(o))}</text><circle class="bd" cx="16" cy="-16" r="7.5"/><text class="bt" x="16" y="-16">${o.ls}</text></g>`}).join('');
+    $('#vp').innerHTML=`<g transform="translate(40,60)">${e}${n}</g>`;
+    mapFor=st.lv;fit();
+  }else apply();
+}
+const svg=$('#svg');
+function apply(){$('#vp').setAttribute('transform',`translate(${view.x},${view.y}) scale(${view.s})`)}
+function fit(){const r=svg.getBoundingClientRect();const w=bbox.w+80,h=bbox.h+80;const s=Math.min(r.width/w,(r.height-60)/h);
+  view.s=Math.max(Math.min(s,1.1),st.lv<=2?0.12:0.2);view.x=Math.max(10,(r.width-w*view.s)/2);view.y=64;
+  if(s<0.35){view.s=0.55;view.x=10}apply()}
+function zoomAt(f,cx,cy){const ns=Math.min(4,Math.max(0.08,view.s*f));view.x=cx-(cx-view.x)*ns/view.s;view.y=cy-(cy-view.y)*ns/view.s;view.s=ns;apply()}
+svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();
+  if(e.ctrlKey||e.metaKey||!e.deltaX){zoomAt(Math.exp(-e.deltaY*0.0018),e.clientX-r.left,e.clientY-r.top)}else{view.x-=e.deltaX;view.y-=e.deltaY;apply()}},{passive:false});
+const ptr=new Map();let moved=0,pinch=null;
+svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;svg.classList.add('drag');
+  if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)}}});
+svg.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;const p=ptr.get(e.pointerId);const dx=e.clientX-p.x,dy=e.clientY-p.y;
+  if(ptr.size===2&&pinch){ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});const [a,b]=[...ptr.values()];const nd=Math.hypot(a.x-b.x,a.y-b.y);const r=svg.getBoundingClientRect();
+    zoomAt(nd/pinch.d,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top);pinch.d=nd;moved=99;return}
+  moved+=Math.abs(dx)+Math.abs(dy);view.x+=dx;view.y+=dy;ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});apply()});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size)svg.classList.remove('drag')};
+svg.addEventListener('pointerup',e=>{const t=document.elementFromPoint(e.clientX,e.clientY);up(e);
+  if(moved<6){const g=t&&t.closest&&t.closest('.nd[data-k]');if(g)openK(g.dataset.k,null)}});
+svg.addEventListener('pointercancel',up);
+$('#zin').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1.3,r.width/2,r.height/2)};
+$('#zout').onclick=()=>{const r=svg.getBoundingClientRect();zoomAt(1/1.3,r.width/2,r.height/2)};
+$('#zfit').onclick=fit;
+$('#q').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const q=e.target.value.trim().toLowerCase();if(!q)return;const d=D[st.lv];
+  let k=d.nodes[q]?q:d.order.find(k=>d.nodes[k].m.some(m=>m.toLowerCase()===q))||d.order.find(k=>d.nodes[k].m.some(m=>m.toLowerCase().includes(q))||d.nodes[k].on.includes(q)||d.nodes[k].kun.some(r=>r.replace('.','')===q));
+  document.querySelectorAll('.nd.hit').forEach(n=>n.classList.remove('hit'));
+  if(!k){for(const L of LV)if(D[L]&&D[L].nodes[q]){e.target.value='';go(L,'map');return}e.target.setCustomValidity('Not found in N'+st.lv);e.target.reportValidity();setTimeout(()=>e.target.setCustomValidity(''),1500);return}
+  const g=document.querySelector(`.nd[data-k="${CSS.escape(k)}"]`);if(!g)return;g.classList.add('hit');
+  const m=/translate\(([-\d.]+),([-\d.]+)\)/.exec(g.getAttribute('transform'));const r=svg.getBoundingClientRect();
+  view.s=1.3;view.x=r.width/2-(+m[1]+40)*view.s;view.y=r.height/2-(+m[2]+60)*view.s;apply();});
+function refreshStatus(k){
+  const g=document.querySelector(`.nd[data-k="${CSS.escape(k)}"]`);if(g)g.setAttribute('class',`nd s${stat(k)}`);
+  document.querySelectorAll(`.ks button[data-k="${CSS.escape(k)}"]`).forEach(b=>b.className='k s'+stat(k));
+  header();
+}
+// ---------- detail drawer ----------
+let cur=null,seq=null;
+async function openK(k,list){
+  const L=IDX.lv[k];if(L)await load(L);
+  cur=k;if(list)seq=list;else if(!seq||!seq.includes(k))seq=D[L].order;
+  renderK();$('#drawer').classList.add('on');$('#scrim').classList.add('on');
+}
+function closeK(){$('#drawer').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeK;
+function step(d){const i=seq.indexOf(cur);const n=seq[i+d];if(n){cur=n;renderK();$('#drawer').scrollTop=0}}
+function renderK(){
+  const k=cur,o=node(k),L=IDX.lv[k],s=strokesOf(k)||[[],''],i=seq.indexOf(k);
+  const kids=Object.values(D[L].nodes).filter(n=>n.p===k).map(n=>n.k);
+  const par=o.p?`<button class="chip" data-go="${esc(o.p)}"><span class="k">${esc(o.p)}</span>${esc((node(o.p)&&node(o.p).m[0])||(D[L].bridges[o.p]||{}).m||'')}${IDX.lv[o.p]?` <span class="tag">N${IDX.lv[o.p]}</span>`:''}</button>`:'<span class="meta">Root — learn this one first</span>';
+  const comps=(o.c||[]).filter(c=>c!==o.p).map(c=>`<button class="chip" ${IDX.lv[c]?`data-go="${esc(c)}"`:'disabled'}><span class="k">${esc(c)}</span>${IDX.lv[c]?`<span class="tag">N${IDX.lv[c]}</span>`:''}</button>`).join('');
+  const sent=[];
+  if(o.sent)sent.push(`<div class="sent"><div class="jp">${hlK(o.sent[0],k)}</div><div class="kana">${esc(o.sent[1])}</div><div class="en">${esc(o.sent[2])}</div></div>`);
+  (o.ts||[]).forEach(t=>sent.push(`<div class="sent"><div class="jp">${ruby(t[0]).split(k).join(`<span class="hl">${k}</span>`)}</div><div class="en">${esc(t[1])}</div></div>`));
+  const frames=s[0].map((_,n)=>`<svg viewBox="0 0 109 109">${s[0].slice(0,n+1).map((p,j)=>`<path d="${esc(p)}" class="${j===n?'c':''}"/>`).join('')}</svg>`).join('');
+  $('#drawer').innerHTML=`
+  <div class="dtop"><button class="ib" data-a="prev" aria-label="Previous" ${i<=0?'disabled':''}>‹</button><button class="ib" data-a="next" aria-label="Next" ${i>=seq.length-1?'disabled':''}>›</button>
+    <span class="sp">N${L} · lesson ${o.ls} · ${i+1} of ${seq.length}</span><button class="ib" data-a="close" aria-label="Close">✕</button></div>
+  <div class="dbody">
+    <div class="hero"><div class="big"><svg viewBox="0 0 109 109" id="bigsvg"><path class="grid4" d="M54.5 0V109M0 54.5H109"/>${s[0].map((p,j)=>`<path d="${esc(p)}"${(s[1]||'')[j]==='1'?' class="n"':''}/>`).join('')}</svg></div>
+      <div><p class="mean">${esc(o.m.join(', '))}</p>
+      <div class="rd">${o.on.length?`<div><b>On</b><span class="k">${esc(o.on.map(kata).join('、'))}</span></div>`:''}${o.kun.length?`<div><b>Kun</b><span class="k">${o.kun.map(kun).join('、')}</span></div>`:''}</div>
+      <div class="meta">${o.s} strokes${o.g?` · grade ${o.g<=6?o.g:'secondary'}`:''}${o.f?` · #${o.f} in newspapers`:''}</div></div></div>
+    ${reviewNote(k)?`<p class="meta" style="margin:-12px 0 0">${esc(reviewNote(k))}</p>`:''}
+    <div class="seg" role="group" aria-label="Status">${['New','Learning','Mastered'].map((t,n)=>`<button data-st="${n}" class="${n===1?'l':''}" aria-pressed="${stat(k)===n}">${t}</button>`).join('')}</div>
+    <div><h3>Built from${(s[1]||'').includes('1')?' — <span class="red">red</span> is what this kanji adds':''}</h3><div class="chips">${par}${comps}</div></div>
+    ${kids.length?`<div><h3>Builds into (N${L})</h3><div class="chips">${kids.map(c=>`<button class="chip" data-go="${esc(c)}"><span class="k">${esc(c)}</span>${esc(node(c).m[0])}</button>`).join('')}</div></div>`:''}
+    <div><h3>Stroke order</h3><div class="frames">${frames}</div><div class="padrow"><button class="btn" data-a="anim">▶ Animate</button></div></div>
+    <div><h3>Write it</h3><div class="pad" id="pad"><svg viewBox="0 0 109 109" class="ghost" id="ghost"><path class="grid4" d="M54.5 0V109M0 54.5H109" style="opacity:1"/>${s[0].map(p=>`<path d="${esc(p)}"/>`).join('')}</svg><canvas></canvas></div>
+      <div class="padrow"><button class="btn" data-a="clear">Clear</button><button class="btn" data-a="ghost">Hide guide</button></div></div>
+    <div><h3>Words</h3>${o.ex.length?`<table class="vt"><tbody>${o.ex.map(e=>`<tr><td>${hlK(e.w,k)}</td><td>${esc(e.r)}</td><td class="m">${esc(e.m)}</td><td>${e.n?`<span class="tag">N${e.n}</span>`:''}</td></tr>`).join('')}</tbody></table>`:'<p class="meta">Rare kanji — mostly seen in names and literary text.</p>'}</div>
+    ${sent.length?`<div><h3>In context</h3><div class="padrow" style="margin:0 0 10px"><button class="btn" data-a="furi">${document.body.classList.contains('nofuri')?'Show':'Hide'} furigana</button><button class="btn" data-a="en">${document.body.classList.contains('noen')?'Show':'Hide'} English</button></div>${sent.join('')}${o.ts&&o.ts.length?'<p class="credit">Tatoeba sentences, CC BY 2.0 FR. Hover or tap a sentence to peek.</p>':''}</div>`:''}
+  </div>`;
+  pad();
+}
+$('#drawer').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go){openK(b.dataset.go,null);return}
+  if(b.dataset.st){setStat(cur,+b.dataset.st);b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+  const a=b.dataset.a;
+  if(a==='prev')step(-1);else if(a==='next')step(1);else if(a==='close')closeK();
+  else if(a==='anim')animate($('#bigsvg'));
+  else if(a==='clear')padClear();
+  else if(a==='ghost'){const g=$('#ghost');g.classList.toggle('hide');b.textContent=g.classList.contains('hide')?'Show guide':'Hide guide'}
+  else if(a==='furi'){document.body.classList.toggle('nofuri');b.textContent=(document.body.classList.contains('nofuri')?'Show':'Hide')+' furigana'}
+  else if(a==='en'){document.body.classList.toggle('noen');b.textContent=(document.body.classList.contains('noen')?'Show':'Hide')+' English'}
+});
+document.addEventListener('keydown',e=>{
+  if($('#drawer').classList.contains('on')&&!e.target.closest('input,textarea')){if(e.key==='ArrowRight')step(1);else if(e.key==='ArrowLeft')step(-1);else if(e.key==='Escape')closeK()}
+  else if((st.view==='review'||st.view==='exam')&&!e.target.closest('input,textarea,select')){const v=$('#v-'+st.view);if(/^[1-4]$/.test(e.key)){const o=v.querySelectorAll('.opt')[+e.key-1];if(o)o.click()}else if(e.key==='Enter'){const n=v.querySelector('#nextq,#exnext');if(n&&!n.hidden){e.preventDefault();n.click()}}}
+});
+function animate(svgEl){
+  const ps=[...svgEl.querySelectorAll('path:not(.grid4)')];
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  ps.forEach(p=>{const l=p.getTotalLength();p.style.transition='none';p.style.strokeDasharray=l;p.style.strokeDashoffset=l});
+  let t=0;ps.forEach(p=>{const l=p.getTotalLength();const dur=Math.max(250,l*9);setTimeout(()=>{p.style.transition=`stroke-dashoffset ${dur}ms linear`;p.style.strokeDashoffset=0},t+30);t+=dur+90});
+}
+// ---------- writing pad ----------
+let padCtx=null,padCanvas=null;
+function pad(holder){
+  const box=holder||$('#pad');if(!box)return;const c=box.querySelector('canvas');const r=box.getBoundingClientRect();const dpr=devicePixelRatio||1;
+  c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);x.lineCap='round';x.lineJoin='round';x.lineWidth=Math.max(6,r.width/28);
+  x.strokeStyle=getComputedStyle(document.body).color;padCtx=x;padCanvas=c;let last=null;
+  c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);last=[e.offsetX,e.offsetY];x.beginPath();x.arc(last[0],last[1],x.lineWidth/2,0,7);x.fillStyle=x.strokeStyle;x.fill()};
+  c.onpointermove=e=>{if(!last)return;x.beginPath();x.moveTo(...last);x.lineTo(e.offsetX,e.offsetY);x.stroke();last=[e.offsetX,e.offsetY]};
+  c.onpointerup=c.onpointercancel=()=>{last=null};
+}
+function padClear(){if(padCtx)padCtx.clearRect(0,0,padCanvas.width,padCanvas.height)}
+// ---------- learn ----------
+function lessonsOf(d){const ls={};d.order.forEach(k=>{(ls[d.nodes[k].ls]=ls[d.nodes[k].ls]||[]).push(k)});return ls}
+function drawLearn(){
+  const d=D[st.lv];const ls=lessonsOf(d);
+  const c=[0,0,0];d.order.forEach(k=>c[stat(k)]++);
+  const next=d.order.find(k=>stat(k)===0)||d.order.find(k=>stat(k)!==2);
+  $('#learn').innerHTML=`<h2>N${st.lv}: ${d.order.length} kanji in ${Object.keys(ls).length} lessons</h2>
+  <p class="lead">Lessons follow the map — each root comes before the kanji built from it. Open a lesson, write each kanji, read its words and sentences, then review the lesson.</p>
+  <div class="stats"><div class="stat"><b>${c[0]}</b><span>New</span></div><div class="stat"><b style="color:var(--amber)">${c[1]}</b><span>Learning</span></div><div class="stat"><b style="color:var(--g)">${c[2]}</b><span>Mastered</span></div>
+  ${next?`<button class="btn p" data-cont="${esc(next)}" style="align-self:center">Continue with <span class="k">${esc(next)}</span> →</button>`:''}</div>
+  <div class="lessons">${Object.entries(ls).map(([n,ks])=>{const r=P.l[st.lv+'-'+n];return `<div class="les"><header>Lesson ${n}<span>${r&&r.pass?'<span class="lst pass">Passed</span>':`${ks.filter(k=>stat(k)===2).length}/${ks.length}`}</span></header>
+    <div class="ks">${ks.map(k=>`<button class="k s${stat(k)}" data-k="${esc(k)}" data-l="${n}" title="${esc(d.nodes[k].m[0])}">${esc(k)}</button>`).join('')}</div>
+    <div class="row"><button class="btn" data-study="${n}">Study</button><button class="btn" data-rv="${n}">Review</button></div></div>`}).join('')}</div>
+  <details class="bk"><summary>Back up or move your progress</summary><p class="meta">Progress is kept in this browser only. Copy this code to keep it safe or to move it to another device, then paste it there.</p>
+  <textarea id="bk" readonly>${esc(JSON.stringify(P))}</textarea><div class="padrow"><button class="btn" id="cp">Copy code</button></div>
+  <textarea id="rs" placeholder="Paste a progress code here"></textarea><div class="padrow"><button class="btn" id="ap">Restore</button><span class="meta" id="rsm"></span></div></details>`;
+}
+$('#learn').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=D[st.lv];
+  const lessonList=n=>d.order.filter(k=>d.nodes[k].ls===+n);
+  if(b.dataset.k)openK(b.dataset.k,lessonList(b.dataset.l));
+  else if(b.dataset.study)openK(lessonList(b.dataset.study)[0],lessonList(b.dataset.study));
+  else if(b.dataset.cont)openK(b.dataset.cont,d.order);
+  else if(b.dataset.rv){pendingReview=+b.dataset.rv;location.hash=`n${st.lv}-review`}
+  else if(b.id==='cp'){try{await navigator.clipboard.writeText($('#bk').value);b.textContent='Copied'}catch(_){$('#bk').select();b.textContent='Selected — press Ctrl/Cmd+C'}}
+  else if(b.id==='ap'){try{const o=JSON.parse($('#rs').value);if(typeof o!=='object'||!o)throw 0;
+      if(o.s){P=Object.assign({s:{},h:{},l:{},x:{},rd:{}},o)}else{P.s=o}save();drawLearn();header();mapFor=null;$('#rsm').textContent='Restored.'}catch(_){$('#rsm').textContent='That code could not be read.'}}
+});
+// ---------- review ----------
+let pendingReview=null;
+const TS={scope:'all',a:1,b:1,types:{read:true,spell:true,mean:true,write:false},n:20};
+let T=null;
+// due = Learning and not reviewed yet today (missed ones come back tomorrow)
+const dueList=d=>d.order.filter(k=>stat(k)===1&&!(P.h[k]&&P.h[k].last===today()));
+function drawReview(){
+  T=null;const d=D[st.lv];const ls=lessonsOf(d);const nl=Object.keys(ls).length;
+  if(pendingReview){const n=pendingReview;pendingReview=null;startReview(ls[n],{lesson:n});return}
+  const due=dueList(d);
+  const studied=d.order.filter(k=>stat(k)).length;
+  $('#review').innerHTML=`<h2>Review — N${st.lv}</h2>
+  <p class="lead">Review a lesson after you've studied it. A kanji you get fully right becomes Mastered once it's right on <b>two different days</b>; one miss sends it back to Learning. Score 80% or more to pass a lesson.</p>
+  ${due.length?`<div class="due"><div><b>${due.length}</b> kanji due today</div><div class="ks">${due.slice(0,14).map(k=>`<button class="k s1" data-k="${esc(k)}">${esc(k)}</button>`).join('')}${due.length>14?'<span class="meta">…</span>':''}</div><button class="btn p" id="dueGo" style="margin-left:auto">Review due kanji</button></div>`
+   :`<div class="due" style="border-color:var(--line)"><div>Nothing due today.</div><span class="meta">Kanji you've reviewed once come back here on a later day.</span></div>`}
+  <div class="lessons">${Object.entries(ls).map(([n,ks])=>{const r=P.l[st.lv+'-'+n];const m=ks.filter(k=>stat(k)===2).length;const started=ks.some(k=>stat(k));
+    const tag=r&&r.pass?`<span class="lst pass">Passed · ${r.best}%</span>`:r?`<span class="lst tried">Best ${r.best}%</span>`:started?'<span class="lst tried">In progress</span>':'<span class="lst">Not started</span>';
+    return `<div class="les"><header>Lesson ${n}${tag}</header>
+    <div class="ks">${ks.map(k=>`<button class="k s${stat(k)}" data-k="${esc(k)}" title="${esc(d.nodes[k].m[0])}">${esc(k)}</button>`).join('')}</div>
+    <div class="mbar" title="${m} of ${ks.length} mastered"><i style="width:${m/ks.length*100}%"></i></div>
+    <div class="row"><button class="btn${r&&r.pass?'':' p'}" data-go-l="${n}">${r?'Review again':'Review'}</button></div>
+    ${r?`<span class="meta">Last reviewed ${esc(r.date)}</span>`:''}</div>`}).join('')}</div>
+  <details class="bk"><summary>Custom review</summary>
+  <form class="card form" id="tf" style="margin-top:12px">
+    <fieldset><legend>Which kanji</legend>
+      <label><input type="radio" name="sc" value="all" ${TS.scope==='all'?'checked':''}> Whole level (${d.order.length})</label>
+      <label><input type="radio" name="sc" value="studied" ${TS.scope==='studied'?'checked':''} ${studied?'':'disabled'}> Ones I've studied (${studied})</label>
+      <label><input type="radio" name="sc" value="lessons" ${TS.scope==='lessons'?'checked':''}> Lessons <input type="number" id="la" min="1" max="${nl}" value="${Math.min(TS.a,nl)}" aria-label="From lesson"> to <input type="number" id="lb" min="1" max="${nl}" value="${Math.min(TS.b,nl)}" aria-label="To lesson"></label>
+    </fieldset>
+    <fieldset><legend>Question types</legend>
+      <label><input type="checkbox" name="ty" value="read" ${TS.types.read?'checked':''}> 漢字読み Reading</label>
+      <label><input type="checkbox" name="ty" value="spell" ${TS.types.spell?'checked':''}> 表記 Kanji choice</label>
+      <label><input type="checkbox" name="ty" value="mean" ${TS.types.mean?'checked':''}> Meaning</label>
+      <label><input type="checkbox" name="ty" value="write" ${TS.types.write?'checked':''}> Handwriting (self-checked)</label>
+    </fieldset>
+    <fieldset><legend>Length</legend>${[10,20,30,50].map(n=>`<label><input type="radio" name="n" value="${n}" ${TS.n===n?'checked':''}> ${n}</label>`).join('')}</fieldset>
+    <div><button class="btn p" type="submit">Start review</button></div>
+  </form></details>`;
+  $('#tf').onsubmit=e=>{e.preventDefault();const f=e.target;TS.scope=f.sc.value;TS.a=+$('#la').value||1;TS.b=+$('#lb').value||TS.a;
+    TS.types={};f.querySelectorAll('[name=ty]').forEach(c=>TS.types[c.value]=c.checked);if(!Object.values(TS.types).some(Boolean))TS.types.read=true;TS.n=+f.n.value;
+    let pool=TS.scope==='studied'?d.order.filter(k=>stat(k)):TS.scope==='lessons'?d.order.filter(k=>{const l=d.nodes[k].ls;return l>=Math.min(TS.a,TS.b)&&l<=Math.max(TS.a,TS.b)}):d.order;
+    if(!pool.length)pool=d.order;startReview(pool,{custom:true})};
+}
+$('#review').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||T)return;const d=D[st.lv];
+  if(b.dataset.k)openK(b.dataset.k,null);
+  else if(b.dataset.goL){startReview(lessonsOf(d)[b.dataset.goL],{lesson:+b.dataset.goL})}
+  else if(b.id==='dueGo')startReview(dueList(d),{due:true});
+});
+const DAK={か:'が',き:'ぎ',く:'ぐ',け:'げ',こ:'ご',さ:'ざ',し:'じ',す:'ず',せ:'ぜ',そ:'ぞ',た:'だ',ち:'ぢ',つ:'づ',て:'で',と:'ど',は:'ば',ひ:'び',ふ:'ぶ',へ:'べ',ほ:'ぼ'};
+const UND=Object.fromEntries(Object.entries(DAK).map(([a,b])=>[b,a]));Object.assign(UND,{ぱ:'は',ぴ:'ひ',ぷ:'ふ',ぺ:'へ',ぽ:'ほ'});
+const OU=/[おこごそぞとどのほぼぽもよろょゅうくぐすずつづぬふぶぷむゆる]/;
+function mutants(r){
+  const o=new Set(),ch=[...r];
+  ch.forEach((c,i)=>{const s=(x)=>o.add(ch.slice(0,i).join('')+x+ch.slice(i+1).join(''));
+    if(DAK[c])s(DAK[c]);if(UND[c])s(UND[c]);
+    if(c==='う'&&i>0&&OU.test(ch[i-1]))s('');
+    if(c==='っ')s('');
+    if(OU.test(c)&&ch[i+1]!=='う'&&i<ch.length-1)s(c+'う');
+    if(i>0&&/[かきくけこさしすせそたちつてとぱぴぷぺぽ]/.test(c)&&ch[i-1]!=='っ'&&ch[i-1]!=='ん')s('っ'+c);
+    if(c==='ゅ')s('ょ');if(c==='ょ')s('ゅ');
+    if(c==='ん')s('');
+  });
+  if(OU.test(ch[ch.length-1])&&!/う$/.test(r))o.add(r+'う');
+  o.delete(r);return [...o].filter(x=>x.length>1);
+}
+function sentenceFor(o,w){
+  if(o.sent&&o.sent[0].includes(w))return o.sent[0];
+  for(const t of o.ts||[]){const p=plain(t[0]);if(p.includes(w))return p}
+  return null;
+}
+function similarK(k){
+  const on=IDX.on[k]||[];const out=new Set();const L=IDX.lv[k];
+  for(const c in IDX.lv){if(c!==k&&IDX.lv[c]>=Math.min(L,3)&&(IDX.on[c]||[]).some(r=>on.includes(r)))out.add(c)}
+  const o=node(k);if(o&&o.p)Object.values(D[L].nodes).forEach(n=>{if(n.p===o.p&&n.k!==k)out.add(n.k)});
+  return shuffle([...out]);
+}
+function makeQ(k,type){
+  const o=node(k);const words=o.ex.filter(e=>e.w.includes(k)&&/^[ぁ-ゖー]+$/.test(e.r)&&e.w!==e.r);
+  if((type==='read'||type==='spell')&&!words.length)type='mean';
+  if(type==='read'){
+    const e=pick(words.slice(0,3));const s=sentenceFor(o,e.w);
+    let opts=shuffle(mutants(e.r)).slice(0,3);
+    const pool=shuffle(Object.values(D[IDX.lv[k]].nodes).flatMap(n=>n.ex).filter(x=>x.r&&x.r!==e.r&&Math.abs(x.r.length-e.r.length)<=1&&/^[ぁ-ゖー]+$/.test(x.r)));
+    while(opts.length<3&&pool.length){const x=pool.pop().r;if(!opts.includes(x))opts.push(x)}
+    return {k,type,label:'漢字読み — choose the reading of the underlined word',prompt:s?esc(s).replace(esc(e.w),`<u>${esc(e.w)}</u>`):`<u>${esc(e.w)}</u>`,ans:e.r,opts:shuffle([e.r,...opts]),cls:'',note:`${e.w} (${e.r}) — ${e.m}`};
+  }
+  if(type==='spell'){
+    const e=pick(words.slice(0,3));const s=sentenceFor(o,e.w);
+    const alts=[];for(const c of similarK(k)){const w=e.w.split(k).join(c);if(w!==e.w&&!alts.includes(w))alts.push(w);if(alts.length===3)break}
+    if(alts.length<3)return makeQ(k,'read');
+    return {k,type,label:'表記 — choose the kanji for the underlined word',prompt:s?esc(s).replace(esc(e.w),`<u>${esc(e.r)}</u>`):`<u>${esc(e.r)}</u>`,ans:e.w,opts:shuffle([e.w,...alts]),cls:'k',note:`${e.w} (${e.r}) — ${e.m}`};
+  }
+  if(type==='write'){
+    const e=words[0];
+    return {k,type,label:'Handwriting — write the kanji, then check',prompt:e?`${esc(e.w.split(k).join('□'))}　<span style="font-size:.7em">${esc(e.r)} · ${esc(e.m)}</span>`:esc(o.m.join(', ')),write:true,note:`${k} — ${o.m.join(', ')}`};
+  }
+  const lvn=Object.values(D[IDX.lv[k]].nodes).filter(n=>n.k!==k);const opts=[];
+  for(const n of shuffle(lvn)){const m=n.m[0];if(m&&!opts.includes(m)&&!o.m.includes(m))opts.push(m);if(opts.length===3)break}
+  return {k,type:'mean',label:'Meaning — what does this kanji mean?',prompt:esc(k),huge:true,ans:o.m[0],opts:shuffle([o.m[0],...opts]),cls:'',note:`${k} — ${o.m.join(', ')} · ${o.on.map(kata).join('、')} ${o.kun.join('、')}`};
+}
+function startReview(pool,meta){
+  let qs=[];
+  if(meta.custom){
+    const types=Object.keys(TS.types).filter(t=>TS.types[t]);
+    let ks=shuffle([...pool]);while(ks.length<TS.n)ks=ks.concat(shuffle([...pool]));
+    qs=ks.slice(0,TS.n).map((k,i)=>makeQ(k,types[i%types.length]));
+  }else{
+    // two questions per kanji, two different types
+    for(const k of pool){const [a,b]=shuffle(['read','spell','mean']);qs.push(makeQ(k,a),makeQ(k,b))}
+  }
+  T={qs:shuffle(qs),i:0,res:[],meta};drawQ();window.scrollTo(0,0);
+}
+function drawQ(){
+  const q=T.qs[T.i];const n=T.qs.length;
+  const title=T.meta.lesson?`Lesson ${T.meta.lesson} review`:T.meta.due?'Due today':'Custom review';
+  $('#review').innerHTML=`<div class="card q">
+    <div class="qhead"><span class="qtype">${q.label}</span><span>${esc(title)} · ${T.i+1} / ${n}</span></div>
+    <div class="qbar"><i style="width:${T.i/n*100}%"></i></div>
+    <div class="prompt ${q.huge?'huge':''}">${q.prompt}</div>
+    ${q.write?`<div class="pad" id="tpad" style="margin:auto"><svg viewBox="0 0 109 109" class="ghost hide" id="tghost"><path class="grid4" d="M54.5 0V109M0 54.5H109" style="opacity:1"/>${(strokesOf(q.k)||[[]])[0].map(p=>`<path d="${esc(p)}"/>`).join('')}</svg><canvas></canvas></div>
+      <div class="padrow" style="justify-content:center"><button class="btn" id="tclr">Clear</button><button class="btn p" id="rev">Check</button></div>`
+    :`<div class="opts">${q.opts.map((x,i)=>`<button class="opt ${q.cls}" data-o="${esc(x)}"><span class="num">${i+1}</span>${esc(x)}</button>`).join('')}</div>`}
+    <div class="fb" id="fb"></div>
+    <div class="padrow"><button class="btn p" id="nextq" hidden>${T.i<n-1?'Next →':'See results'}</button><button class="btn" id="quit">End review</button></div>
+  </div>`;
+  if(q.write){pad($('#tpad'));$('#tclr').onclick=padClear;
+    $('#rev').onclick=()=>{const g=$('#tghost');g.classList.remove('hide');g.querySelectorAll('path:not(.grid4)').forEach(p=>p.style.opacity=.45);
+      $('#rev').remove();$('#fb').innerHTML=`<span class="k" style="font-size:20px">${esc(q.note)}</span><div class="padrow"><button class="btn p" data-self="1">I got it</button><button class="btn" data-self="0">Missed it</button></div>`}}
+  $('#review').querySelector('.card').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.id==='quit'){showResults();return}
+    if(b.id==='nextq'){T.i++;T.i<T.qs.length?drawQ():showResults();return}
+    if(b.dataset.self!==undefined){answer(b.dataset.self==='1');return}
+    if(b.dataset.o!==undefined&&!q.done){q.done=true;const ok=b.dataset.o===q.ans;
+      $('#review').querySelectorAll('.opt').forEach(x=>{if(x.dataset.o===q.ans)x.classList.add('right');else if(x===b)x.classList.add('wrong')});
+      answer(ok)}
+  });
+}
+function answer(ok){
+  const q=T.qs[T.i];if(T.res.length>T.i)return;T.res.push({k:q.k,ok,type:q.type});
+  $('#fb').innerHTML=`<b style="color:var(--${ok?'g':'red'})">${ok?'Correct.':'Not quite.'}</b> <span class="k" style="font-size:18px">${esc(q.note)}</span> <button class="chip" data-look="${esc(q.k)}" style="margin-left:6px">Open ${esc(q.k)}</button>`;
+  $('#fb').querySelector('[data-look]').onclick=()=>openK(q.k,null);
+  const n=$('#nextq');n.hidden=false;n.focus();
+}
+function showResults(){
+  if(!T)return;const r=T.res;const ok=r.filter(x=>x.ok).length;const pct=r.length?Math.round(ok/r.length*100):0;
+  // a kanji counts as right only if every question about it was right
+  const per={};r.forEach(x=>{per[x.k]=(per[x.k]??true)&&x.ok});
+  const before={};Object.keys(per).forEach(k=>before[k]=stat(k));
+  Object.entries(per).forEach(([k,v])=>recordReview(k,v));
+  const miss=Object.keys(per).filter(k=>!per[k]);
+  const newM=Object.keys(per).filter(k=>stat(k)===2&&before[k]!==2);
+  const waiting=Object.keys(per).filter(k=>per[k]&&stat(k)!==2);
+  let lessonLine='';
+  if(T.meta.lesson&&r.length===T.qs.length){const key=st.lv+'-'+T.meta.lesson;const prev=P.l[key];
+    P.l[key]={best:Math.max(pct,prev?prev.best:0),date:today(),pass:(prev&&prev.pass)||pct>=80};save();
+    lessonLine=pct>=80?`Lesson ${T.meta.lesson} passed ✓`:`Lesson ${T.meta.lesson}: 80% passes — try again after looking at the misses.`}
+  else if(T.meta.lesson)lessonLine='Review ended early, so the lesson score wasn’t saved.';
+  const by={};r.forEach(x=>{by[x.type]=by[x.type]||[0,0];by[x.type][1]++;if(x.ok)by[x.type][0]++});
+  const names={read:'漢字読み',spell:'表記',mean:'Meaning',write:'Handwriting'};
+  const chips=ks=>ks.map(k=>`<button class="chip" data-look="${esc(k)}"><span class="k">${esc(k)}</span>${esc(node(k).m[0])}</button>`).join('');
+  const meta=T.meta;T=null;
+  $('#review').innerHTML=`<div class="card res"><div class="score">${pct}%</div>
+    <p class="lead" style="margin:0">${ok} of ${r.length} correct.${lessonLine?' <b>'+esc(lessonLine)+'</b>':''}</p>
+    <div class="stats" style="margin:0">${Object.entries(by).map(([t,[a,b]])=>`<div class="stat"><b>${a}/${b}</b><span>${names[t]}</span></div>`).join('')}</div>
+    ${newM.length?`<div><h3>Newly mastered</h3><div class="miss">${chips(newM)}</div></div>`:''}
+    ${waiting.length?`<div><h3>Right today — get them right on another day to master</h3><div class="miss">${chips(waiting)}</div></div>`:''}
+    ${miss.length?`<div><h3>Missed — back to Learning</h3><div class="miss">${chips(miss)}</div></div>`:''}
+    <div class="padrow">${miss.length?'<button class="btn p" id="retry">Practise the missed ones</button>':''}<button class="btn" id="again">Back to Review</button></div></div>`;
+  $('#review').querySelectorAll('[data-look]').forEach(b=>b.onclick=()=>openK(b.dataset.look,null));
+  const rt=$('#retry');if(rt)rt.onclick=()=>startReview(miss,{custom:false,practice:true});
+  $('#again').onclick=drawReview;
+}
+// ---------- around japan (signs, menus, forms, messages) ----------
+let RD=null,rsit=null;
+const rmark=t=>esc(t).replace(/\[([^|\]]+)\|([^\]]+)\]/g,'<ruby>$1<rt>$2</rt></ruby>');
+const rplain=t=>esc(t.replace(/\[([^|\]]+)\|([^\]]+)\]/g,'$1'));
+async function drawAround(){
+  if(!RD){$('#around').innerHTML='<p class="loading">Loading…</p>';RD=await (await fetch('data/reading.json')).json()}
+  const sits=RD.situations;rsit=rsit||sits[0].id;const S=sits.find(x=>x.id===rsit);
+  const seen=(sid,i)=>P.rd[sid+'.'+i];
+  $('#around').innerHTML=`<h2>Around Japan</h2>
+  <p class="lead">Kanji in daily life — signs, menus, forms and messages you'll see and send in Japan. The kanji aren't limited to one level, because real signs aren't. Read it first, then tap to check.</p>
+  <div class="sits">${sits.map(x=>`<button data-sit="${x.id}" aria-pressed="${x.id===rsit}"><span class="k">${esc(x.jp)}</span>${esc(x.title)} <small>${x.items.filter((_,i)=>seen(x.id,i)).length}/${x.items.length}</small></button>`).join('')}</div>
+  <div class="ritems">${S.items.map((it,i)=>{
+    const ks=[...new Set(it.t.replace(/\|[^\]]*\]/g,'').match(/[一-鿿]/g)||[])];
+    return `<div class="ri ${it.k}" data-i="${i}" role="button" tabindex="0" aria-label="Reveal reading">
+      <div class="face"><span class="ft">${rplain(it.t)}</span></div>
+      <span class="hint">${seen(rsit,i)?'<span class="seen">✓ read</span> · ':''}Tap to check</span>
+      <div class="back"><div><b>${esc(it.en)}</b></div>${it.r?`<span class="reg">${esc(it.r)}</span>`:''}${it.n?`<span class="meta" style="margin:0">${esc(it.n)}</span>`:''}
+        <div class="chips">${ks.map(k=>IDX.lv[k]?`<button class="chip" data-k="${esc(k)}"><span class="k">${esc(k)}</span><span class="tag">N${IDX.lv[k]}</span></button>`:`<span class="chip" title="Outside the JLPT lists"><span class="k">${esc(k)}</span></span>`).join('')}</div></div>
+    </div>`}).join('')}</div>`;
+}
+$('#around').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(b&&b.dataset.sit){rsit=b.dataset.sit;drawAround();return}
+  if(b&&b.dataset.k){openK(b.dataset.k,null);return}
+  const c=e.target.closest('.ri');if(!c)return;
+  const S=RD.situations.find(x=>x.id===rsit);const it=S.items[+c.dataset.i];const f=c.querySelector('.ft');
+  if(c.classList.toggle('rev')){f.innerHTML=rmark(it.t);P.rd[rsit+'.'+c.dataset.i]=1;save();
+    const btn=document.querySelector(`.sits button[data-sit="${rsit}"] small`);if(btn)btn.textContent=`${S.items.filter((_,i)=>P.rd[rsit+'.'+i]).length}/${S.items.length}`}
+  else f.innerHTML=rplain(it.t);
+});
+$('#around').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('ri')){e.preventDefault();e.target.click()}});
+// ---------- reading (graded passages) ----------
+let ST=null,curP=null;
+const TYPES={story:['Maya’s story','A connected story — the same character, one chapter per level.'],life:['Slice of life','Everyday moments. No plot to follow.'],exam:['Exam-style','The kinds of texts the JLPT reading section uses.']};
+const smark=t=>esc(t).replace(/\[([^|\]]+)\|([^|\]]+)(\|!)?\]/g,(m,x,y,f)=>`<ruby class="w${f?' f':''}" data-r="${y}">${x}<rt>${y}</rt></ruby>`);
+const splain=t=>esc(t.replace(/\[([^|\]]+)\|([^|\]]+)(\|!)?\]/g,'$1'));
+async function drawReading(){
+  if(!ST){$('#reading').innerHTML='<p class="loading">Loading…</p>';ST=await (await fetch('data/stories.json')).json()}
+  if(curP){drawPassage();return}
+  const L=st.lv;const ps=ST.passages.filter(p=>p.l===L);
+  const len=s=>s.p.reduce((a,x)=>a+x[0].replace(/\[([^|\]]+)\|[^\]]+\]/g,'$1').length,0);
+  $('#reading').innerHTML=`<h2>Reading — N${L}</h2>
+  <p class="lead">Short texts written to N${L}: its kanji, words and grammar. Kanji above the level always show their furigana. Read first, tap any word for its reading, then answer the questions.</p>
+  ${['story','life','exam'].map(t=>{const list=ps.filter(p=>p.type===t);if(!list.length)return'';
+    return `<h3 style="margin-top:22px">${TYPES[t][0]} <span style="font-weight:500">· ${TYPES[t][1]}</span></h3>
+    <div class="lessons">${list.map(p=>{const r=P.rd['st.'+p.id];return `<button class="les pcard" data-p="${p.id}">
+      <header>${esc(p.tag)}${r!==undefined?`<span class="lst pass">Read · ${r}/${p.q.length}</span>`:''}</header>
+      <span class="k" style="font-size:22px">${splain(p.title)}</span><span class="meta" style="margin:0">${esc(p.en)} · ${len(p)} characters</span></button>`}).join('')}</div>`}).join('')}
+  ${ps.length?'':'<p class="meta">No passages for this level yet.</p>'}`;
+}
+function drawPassage(){
+  const p=ST.passages.find(x=>x.id===curP);
+  $('#reading').innerHTML=`<div class="story ${document.body.classList.contains('furiR')?'furi':''}" id="story">
+    <div class="padrow" style="margin:0 0 14px"><button class="btn" id="pback">← All N${p.l} passages</button>
+      <button class="btn" id="pfuri">${document.body.classList.contains('furiR')?'Hide':'Show'} furigana</button><button class="btn" id="pen">Show all English</button></div>
+    <span class="tag">${esc(p.tag)}</span>
+    <h2 class="k" style="margin:10px 0 2px;font-size:clamp(26px,4vw,34px)">${smark(p.title)}</h2><p class="meta" style="margin:0 0 18px">${esc(p.en)}</p>
+    ${p.p.map((x,i)=>`<div class="para"><p class="jp">${smark(x[0])}</p><button class="enb" data-en="${i}">EN</button><p class="pen" hidden>${esc(x[1])}</p></div>`).join('')}
+    <div class="card" style="margin-top:22px;display:grid;gap:18px"><h3 style="margin:0">Questions</h3>
+    ${p.q.map((q,qi)=>{const o=shuffle(q.o.map((t,i)=>({t,i})));return `<div class="sq" data-q="${qi}"><p class="jp" style="margin:0 0 8px;font-size:18px">${qi+1}. ${smark(q.q)}</p>
+      <div class="opts" style="grid-template-columns:1fr">${o.map((x,n)=>`<button class="opt s" data-c="${x.i===0?1:0}"><span class="num">${n+1}</span><span>${smark(x.t)}</span></button>`).join('')}</div></div>`}).join('')}
+    <p class="fb" id="pscore"></p></div>
+    <div class="cols2"><div><h3>Key words</h3><table class="vt"><tbody>${p.g.map(g=>`<tr><td>${esc(g[0])}</td><td>${esc(g[1])}</td><td class="m">${esc(g[2])}</td></tr>`).join('')}</tbody></table></div>
+    <div><h3>Grammar in this text</h3><ul class="gr">${p.gr.map(g=>`<li>${esc(g)}</li>`).join('')}</ul></div></div>
+  </div><div id="pop" class="pop" hidden></div>`;
+  window.scrollTo(0,0);
+}
+$('#reading').addEventListener('click',e=>{
+  const pc=e.target.closest('.pcard');if(pc){curP=pc.dataset.p;drawPassage();return}
+  const b=e.target.closest('button');const pop=$('#pop');
+  const w=e.target.closest('ruby.w');
+  if(w&&!e.target.closest('.opt')){const p=ST.passages.find(x=>x.id===curP);const surf=w.firstChild.textContent;
+    const g=p.g.find(x=>x[0]===surf||x[0].startsWith(surf)||surf.startsWith(x[0].replace(/[ぁ-ゖ]+$/,'')||'\u0000'));
+    w.classList.add('on');pop.innerHTML=`<b class="k" style="font-size:20px">${esc(surf)}</b> <span>${esc(w.dataset.r)}</span>${g?`<div>${esc(g[2])}</div>`:''}`;
+    const r=w.getBoundingClientRect();pop.hidden=false;pop.style.left=Math.min(innerWidth-240,Math.max(8,r.left))+'px';pop.style.top=(r.bottom+6)+'px';return}
+  if(pop)pop.hidden=true;
+  if(!b)return;
+  if(b.id==='pback'){curP=null;drawReading();return}
+  if(b.id==='pfuri'){const on=document.body.classList.toggle('furiR');$('#story').classList.toggle('furi',on);b.textContent=(on?'Hide':'Show')+' furigana';return}
+  if(b.id==='pen'){const all=[...document.querySelectorAll('.pen')];const show=all.some(x=>x.hidden);all.forEach(x=>x.hidden=!show);b.textContent=show?'Hide all English':'Show all English';return}
+  if(b.dataset.en!==undefined){const x=b.nextElementSibling;x.hidden=!x.hidden;return}
+  if(b.classList.contains('opt')){const sq=b.closest('.sq');if(sq.dataset.done)return;sq.dataset.done=b.dataset.c;
+    sq.querySelectorAll('.opt').forEach(o=>{if(o.dataset.c==='1')o.classList.add('right');else if(o===b)o.classList.add('wrong')});
+    const all=[...document.querySelectorAll('.sq')];if(all.every(x=>x.dataset.done!==undefined)){const sc=all.filter(x=>x.dataset.done==='1').length;
+      P.rd['st.'+curP]=sc;save();$('#pscore').innerHTML=`<b style="color:var(--${sc===all.length?'g':'ink'})">${sc} of ${all.length} correct.</b> Marked as read — the English and key words below can help with any you missed.`}}
+});
+window.addEventListener('scroll',()=>{const p=$('#pop');if(p)p.hidden=true},{passive:true});
+// ---------- exam ----------
+let EX=null,BANK=null;const XW={};
+const EXCFG={5:{read:7,spell:5,ctx:6,para:3,use:0,min:20},4:{read:7,spell:5,ctx:8,para:4,use:4,min:25},3:{read:8,spell:6,rate:.9},2:{read:5,spell:5,rate:.8},1:{read:6,spell:0,rate:.8}};
+const MONDAI={read:['＿＿の ことばは ひらがなで どう かきますか。','Choose the reading of the underlined word.'],
+  spell:['＿＿の ことばは どう かきますか。','Choose how the underlined word is written.'],
+  ctx:['（　　）に なにを いれますか。','Choose the word that fits the blank.'],
+  para:['＿＿の ぶんと だいたい おなじ いみの ぶんが あります。','Choose the sentence closest in meaning.'],
+  use:['つぎの ことばの つかいかたで いちばん いい ものを えらんで ください。','Choose the sentence that uses the word correctly.']};
+const SECN={read:'漢字読み',spell:'表記',ctx:'文脈規定',para:'言い換え類義',use:'用法'};
+async function examData(L){
+  if(!BANK)BANK=await (await fetch('data/exam_bank.json')).json();
+  if(!XW[L])XW[L]=await (await fetch(`data/exam_n${L}.json`)).json();
+}
+async function drawExam(){
+  const L=st.lv;await examData(L);const c=EXCFG[L];
+  const bankN=t=>BANK.items.filter(i=>i.l===L&&i.t===t).length;
+  const secs=['read','spell','ctx','para','use'].map(t=>({t,n:Math.min(c[t]||0,(t==='read'||t==='spell')?99:bankN(t))})).filter(x=>x.n);
+  const total=secs.reduce((a,x)=>a+x.n,0);const min=c.min||Math.round(total*c.rate);
+  const hist=(P.x[L]||[]).slice(-5).reverse();
+  const missing=['ctx','para','use'].filter(t=>!(c[t]&&bankN(t))&&!(L===5&&t==='use'));
+  $('#exam').innerHTML=`<h2>Mock exam — N${L} vocabulary</h2>
+  <p class="lead">Built like the JLPT 文字・語彙 section: words from the N${L} list, kanji above the level written in kana, no feedback until you submit, and a countdown.</p>
+  <div class="card" style="display:grid;gap:14px">
+    <table class="vt"><tbody>${secs.map((x,i)=>`<tr><td style="font-family:var(--ui);font-size:15px">もんだい${i+1}</td><td>${SECN[x.t]}</td><td class="m">${MONDAI[x.t][1]}</td><td style="text-align:right;white-space:nowrap">${x.n} Q</td></tr>`).join('')}</tbody></table>
+    <p class="meta" style="margin:0">${total} questions · ${min} minutes${c.min?' (the real N'+L+' vocabulary section is '+c.min+' minutes)':' (estimated pace — at N'+L+' this part is timed together with grammar and reading)'}.</p>
+    ${missing.length?`<p class="meta" style="margin:0">Not written yet for N${L}: ${missing.map(t=>SECN[t]).join(', ')}. Those question types need hand-written questions; N5 and N4 have them so far.</p>`:''}
+    <div><button class="btn p" id="exGo">Start exam</button></div>
+    ${hist.length?`<div><h3>Recent scores</h3><div class="chips">${hist.map(h=>`<span class="chip">${h.s}% <span class="meta" style="margin:0">${esc(h.d)}</span></span>`).join('')}</div></div>`:''}
+  </div>`;
+  $('#exGo').onclick=()=>startExam(L,secs,min);
+}
+function exRead(w,pool){
+  let opts=shuffle(mutants(w.r)).slice(0,3);
+  const alt=shuffle(pool.filter(x=>x.r!==w.r&&Math.abs(x.r.length-w.r.length)<=1));
+  while(opts.length<3&&alt.length){const x=alt.pop().r;if(!opts.includes(x))opts.push(x)}
+  return {t:'read',p:esc(w.s).replace(esc(w.w),`<u>${esc(w.w)}</u>`),o:shuffle([w.r,...opts]),a:w.r,ex:`${w.w}（${w.r}）— ${w.m}`,en:w.e};
+}
+function exSpell(w){
+  const ks=[...w.w].filter(c=>IDX.lv[c]);
+  for(const k of shuffle(ks)){const alts=[];for(const c of similarK(k)){const x=w.w.split(k).join(c);if(x!==w.w&&!alts.includes(x))alts.push(x);if(alts.length===3)break}
+    if(alts.length===3)return {t:'spell',p:esc(w.s).replace(esc(w.w),`<u>${esc(w.r)}</u>`),o:shuffle([w.w,...alts]),a:w.w,ex:`${w.r} → ${w.w} — ${w.m}`,en:w.e,cls:'k'}}
+  return null;
+}
+function startExam(L,secs,min){
+  const words=shuffle(XW[L].filter(w=>w.s));const used=new Set();const qs=[];
+  for(const sec of secs){
+    if(sec.t==='read'||sec.t==='spell'){let n=0;
+      for(const w of words){if(n>=sec.n)break;if(used.has(w.w))continue;const q=sec.t==='read'?exRead(w,XW[L]):exSpell(w);if(q){q.sec=sec.t;qs.push(q);used.add(w.w);n++}}}
+    else shuffle(BANK.items.filter(i=>i.l===L&&i.t===sec.t)).slice(0,sec.n).forEach(i=>{
+      const p=esc(i.q).replace(/【(.+?)】/g,'<u>$1</u>');qs.push({t:i.t,sec:i.t,p:i.t==='use'?`<span style="font-size:1.3em">${esc(i.q)}</span>`:p,o:shuffle([...i.o]),a:i.o[0],ex:i.e,cls:i.t==='ctx'?'':'s'})});
+  }
+  EX={L,qs,i:0,ans:{},end:Date.now()+min*60000,timer:null};
+  EX.timer=setInterval(tick,1000);drawEQ();window.scrollTo(0,0);
+}
+function tick(){if(!EX)return;const left=Math.max(0,EX.end-Date.now());const t=$('#extime');
+  if(t){t.textContent=`${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,'0')}`;t.classList.toggle('low',left<120000)}
+  if(!left)finishExam(true)}
+function drawEQ(){
+  const q=EX.qs[EX.i];const n=EX.qs.length;const secs=[...new Set(EX.qs.map(x=>x.sec))];const si=secs.indexOf(q.sec);
+  $('#exam').innerHTML=`<div class="card q">
+    <div class="exhead"><span class="qtype">N${EX.L} mock exam · ${EX.i+1} / ${n}</span><span class="timer" id="extime"></span></div>
+    <div class="mondai">もんだい${si+1}　${MONDAI[q.sec][0]}<small>${MONDAI[q.sec][1]}</small></div>
+    <div class="prompt">${q.p}</div>
+    <div class="opts" ${q.sec==='para'||q.sec==='use'?'style="grid-template-columns:1fr"':''}>${q.o.map((x,i)=>`<button class="opt ${q.cls||''} ${EX.ans[EX.i]===x?'sel':''}" data-o="${esc(x)}"><span class="num">${i+1}</span>${esc(x)}</button>`).join('')}</div>
+    <div class="padrow"><button class="btn" id="exprev" ${EX.i?'':'disabled'}>← Back</button><button class="btn p" id="exnext">${EX.i<n-1?'Next →':'Review & submit'}</button></div>
+    <div class="pal">${EX.qs.map((_,i)=>`<button data-j="${i}" class="${EX.ans[i]!==undefined?'a':''} ${i===EX.i?'c':''}" aria-label="Question ${i+1}">${i+1}</button>`).join('')}</div>
+    <div class="padrow"><button class="btn" id="exsub">Submit now</button><span class="meta" id="exmsg"></span></div>
+  </div>`;tick();
+  $('#exam').querySelector('.card').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.o!==undefined){EX.ans[EX.i]=b.dataset.o;$('#exam').querySelectorAll('.opt').forEach(x=>x.classList.toggle('sel',x===b));$('#exam').querySelector(`.pal [data-j="${EX.i}"]`).classList.add('a');return}
+    if(b.dataset.j!==undefined){EX.i=+b.dataset.j;drawEQ();return}
+    if(b.id==='exprev'){EX.i--;drawEQ();return}
+    if(b.id==='exnext'){if(EX.i<n-1){EX.i++;drawEQ()}else confirmSubmit();return}
+    if(b.id==='exsub')confirmSubmit();};
+}
+function confirmSubmit(){const left=EX.qs.length-Object.keys(EX.ans).length;const m=$('#exmsg');
+  if(left&&!EX.warned){EX.warned=true;m.textContent=`${left} unanswered. Press Submit again to finish.`;$('#exsub').textContent='Submit';return}
+  finishExam(false)}
+function finishExam(timeout){
+  if(!EX)return;clearInterval(EX.timer);const X=EX;EX=null;
+  const res=X.qs.map((q,i)=>({q,a:X.ans[i],ok:X.ans[i]===q.a}));const ok=res.filter(r=>r.ok).length;const pct=Math.round(ok/res.length*100);
+  (P.x[X.L]=P.x[X.L]||[]).push({d:today(),s:pct});save();
+  const by={};res.forEach(r=>{by[r.q.sec]=by[r.q.sec]||[0,0];by[r.q.sec][1]++;if(r.ok)by[r.q.sec][0]++});
+  $('#exam').innerHTML=`<div class="card res"><div class="score">${pct}%</div>
+    <p class="lead" style="margin:0">${timeout?'Time’s up. ':''}${ok} of ${res.length} correct. On the real test this section is scored together with grammar (and reading at N4/N5), and you need roughly a third of each scored section to pass it — but aim for 80%+ here.</p>
+    <div class="stats" style="margin:0">${Object.entries(by).map(([t,[a,b]])=>`<div class="stat"><b>${a}/${b}</b><span>${SECN[t]}</span></div>`).join('')}</div>
+    <div><h3>Answers</h3>${res.map((r,i)=>`<div class="rv"><span class="meta" style="margin:0">${i+1}. ${SECN[r.q.sec]} ${r.ok?'<b style="color:var(--g)">✓</b>':'<b style="color:var(--red)">✗</b>'}</span>
+      <div class="p">${r.q.p}</div>
+      ${r.ok?'':`<div>Your answer: <span class="k">${esc(r.a??'—')}</span></div>`}<div>Correct: <span class="k">${esc(r.q.a)}</span></div>
+      <div class="meta" style="margin:0">${esc(r.q.ex||'')}${r.q.en?' · '+esc(r.q.en):''}</div></div>`).join('')}</div>
+    <div class="padrow"><button class="btn p" id="exagain">New exam</button></div></div>`;
+  $('#exagain').onclick=drawExam;
+}
+route();
+// offline + installable when hosted (ignored inside sandboxes that refuse service workers)
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
